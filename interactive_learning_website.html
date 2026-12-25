@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ප්‍රවාහනය — Interactive Learning Website</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Sinhala"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              900: '#1e1b4b',
+              800: '#312e81',
+              700: '#3730a3',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Sinhala', 'Inter', system-ui, sans-serif;
+      scroll-behavior: smooth;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+    }
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/60 to-sky-50 text-slate-800">
+  <!-- Header / Hero Banner -->
+  <header class="relative overflow-hidden bg-gradient-to-r from-indigo-950 via-indigo-900 to-sky-900 text-white shadow-xl">
+    <div class="absolute inset-0 opacity-15 pointer-events-none">
+      <svg class="w-full h-full" viewBox="0 0 800 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="120" cy="60" r="110" fill="#38bdf8"/>
+        <circle cx="680" cy="210" r="140" fill="#a855f7"/>
+        <path d="M0 210 Q 200 150, 400 210 T 800 190" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 10"/>
+      </svg>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-semibold tracking-wide">
+            <span>📘</span>
+            <span>11 ශ්‍රේණිය — ව්‍යාපාර අධ්‍යයනය (1.7 ප්‍රවාහන සේවා)</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            Interactive Learning Website
+          </h1>
+          <p class="text-sky-200 text-base sm:text-lg font-medium">
+            ප්‍රවාහනය — පාඩම, අන්තර්ක්‍රියාකාරී සමාකරණ, ක්‍රීඩා සහ ප්‍රශ්නාවලිය
+          </p>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-sm sm:text-base space-y-1 shadow-lg">
+          <div class="font-bold text-amber-300">Created by: Mrs.E.N Madhushani PD26712390</div>
+          <div class="text-white/95 font-medium">School: Royal College Colombo 7</div>
+          <div class="pt-2 flex items-center gap-3 text-xs text-sky-200">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/30 text-emerald-200 font-semibold">
+              එකතුව ලකුණු: <span id="headerScore">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-300/30 text-indigo-200 font-semibold">
+              ප්‍රශ්නාවලිය: <span id="headerQuizScore">-</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav aria-label="ප්‍රධාන කොටස්" class="mt-8 flex flex-wrap gap-2 sm:gap-3">
+        <button data-tab="lesson" class="nav-tab tab-active px-4 sm:px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center gap-2 cursor-pointer">
+          <span>📚</span>
+          <span>1. පාඩම (Lesson)</span>
+        </button>
+        <button data-tab="simulations" class="nav-tab bg-white/10 hover:bg-white/20 text-white px-4 sm:px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center gap-2 cursor-pointer">
+          <span>🧪</span>
+          <span>2. සමාකරණ සහ ක්‍රීඩා</span>
+        </button>
+        <button data-tab="quiz" class="nav-tab bg-white/10 hover:bg-white/20 text-white px-4 sm:px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center gap-2 cursor-pointer">
+          <span>📝</span>
+          <span>3. ප්‍රශ්නාවලිය (20)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+    <!-- Toast / Feedback Banner -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-5 py-3.5 shadow-2xl border font-semibold text-sm text-white transition-all"></div>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: LESSON                                         -->
+    <!-- ========================================================= -->
+    <section id="section-lesson" class="space-y-10">
+      <!-- Learning Objectives -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center text-2xl shadow">
+              🎯
+            </div>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-950">ඉගෙනුම් අරමුණු</h2>
+              <p class="text-sm text-slate-600">1.7 ප්‍රවාහන සේවා පාඩමෙන් ඔබ ලබා ගන්නා ප්‍රධාන හැකියාවන්</p>
+            </div>
+          </div>
+          <span class="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-bold">
+            11 ශ්‍රේණිය • ව්‍යාපාර අධ්‍යයනය
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-100">
+            <div class="font-bold text-indigo-900 mb-1">1. ප්‍රවාහනය හැඳින්වීම</div>
+            <p class="text-sm text-slate-700">ප්‍රවාහනය යනු කුමක්දැයි හඳුනා ගැනීම සහ ව්‍යාපාර හා සමාජ දියුණුවට එහි වැදගත්කම වටහා ගැනීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-100">
+            <div class="font-bold text-sky-900 mb-1">2. මූලිකාංග හඳුනා ගැනීම</div>
+            <p class="text-sm text-slate-700">මාර්ගය, මාධ්‍යය, බලය සහ පර්යන්තය යන ප්‍රවාහන මූලිකාංග හතර වෙන් කර හඳුනා ගැනීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-100">
+            <div class="font-bold text-emerald-900 mb-1">3. මාධ්‍ය තෝරා ගැනීමේ සාධක</div>
+            <p class="text-sm text-slate-700">භාණ්ඩයේ ස්වභාවය, පිරිවැය, ධාරිතාව, ආරක්ෂාව, වේගය සහ සුලභතාව සලකා බැලීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-100">
+            <div class="font-bold text-amber-900 mb-1">4. ව්‍යාපාරික කාර්යක්ෂමතාව</div>
+            <p class="text-sm text-slate-700">සම්පත් ලබා ගැනීම, භාණ්ඩ බෙදා හැරීම, සේවකයන් හා පාරිභෝගිකයන් ප්‍රවාහනය කිරීම තේරුම් ගැනීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-100">
+            <div class="font-bold text-purple-900 mb-1">5. ප්‍රවාහන මාර්ග සංසන්දනය</div>
+            <p class="text-sm text-slate-700">මහා මාර්ග, දුම්රිය, ජල සහ ගුවන් මාර්ගවල වාසි සහ අවාසි සංසන්දනය කිරීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-100">
+            <div class="font-bold text-rose-900 mb-1">6. ප්‍රායෝගික අවස්ථා විසඳීම</div>
+            <p class="text-sm text-slate-700">විවිධ ව්‍යාපාරික හා හදිසි අවස්ථාවලට වඩාත් සුදුසු ප්‍රවාහන මාර්ගය හා මාධ්‍යය තීරණය කිරීම.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Definitions & Key Concepts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-sky-100">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-950 mb-4 flex items-center gap-2">
+            <span>📖</span>
+            <span>නිර්වචනය සහ වැදගත්කම</span>
+          </h3>
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-600 text-white shadow-md mb-4">
+            <p class="text-base sm:text-lg font-semibold leading-relaxed">
+              “කිසියම් ස්ථානයක සිට තවත් ස්ථානයකට භාණ්ඩ හා මගීන් ගෙනයාම ප්‍රවාහනය ලෙස හැඳින්විය හැකි ය.”
+            </p>
+          </div>
+          <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+            ව්‍යාපාර කටයුතුවලට මෙන්ම පොදුවේ සමස්ත සමාජයේ ම දියුණුව සඳහා ප්‍රවාහනය අත්‍යවශ්‍ය සේවාවකි. වර්තමානයේ ප්‍රවාහන සේවාවල පවතින දියුණුව නිසා ව්‍යාපාර කටයුතු කාර්යක්ෂම වී ඇත.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-emerald-100">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-950 mb-4 flex items-center gap-2">
+            <span>⚙️</span>
+            <span>ව්‍යාපාරික කටයුතු කාර්යක්ෂම වන ආකාරය</span>
+          </h3>
+          <ul class="space-y-3 text-sm sm:text-base text-slate-700">
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/70">
+              <span class="text-lg">🏭</span>
+              <div><strong>නිෂ්පාදන කටයුතු සඳහා සම්පත් ලබා ගැනීම:</strong> අමුද්‍රව්‍ය, යන්ත්‍ර සූත්‍ර හා උපකරණ දේශීය හෝ විදේශීය වශයෙන් වේලාවට සහ ආරක්ෂිත ව ලබා ගැනීම.</div>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/70">
+              <span class="text-lg">📦</span>
+              <div><strong>භාණ්ඩ වෙළෙඳපොළ කරා බෙදා හැරීම:</strong> නිමි භාණ්ඩ දේශීය හා විදේශීය වෙළෙඳපොළ වෙත බෙදා හැරීම.</div>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-sky-50/70">
+              <span class="text-lg">👔</span>
+              <div><strong>සේවකයන් ප්‍රවාහනයට:</strong> සේවකයන් නියමිත වේලාවට සේවයට වාර්තා කිරීම සඳහා ප්‍රවාහන පහසුකම් සැලසීම.</div>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-amber-50/70">
+              <span class="text-lg">🏠</span>
+              <div><strong>භාණ්ඩ පාරිභෝගිකයා වෙත ප්‍රවාහනයට:</strong> ගෘහ භාණ්ඩ, විදුලි උපකරණ හා ආහාර පාන නිවසට හෝ අවශ්‍ය ස්ථානයට රැගෙන යාම.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4 Fundamental Components of Transport -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="mb-6">
+          <h3 class="text-2xl font-extrabold text-indigo-950 flex items-center gap-2">
+            <span>🧩</span>
+            <span>ප්‍රවාහනයේ මූලිකාංග (4)</span>
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            ප්‍රවාහනය යනු රථ වාහන සමූහයක් පමණක් නොවේ. එය මූලිකාංග කිහිපයකින් සැකසී ඇති පද්ධතියකි.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Route -->
+          <div class="rounded-2xl p-5 bg-gradient-to-b from-blue-50 to-white border border-blue-200 shadow-sm">
+            <div class="text-3xl mb-3">🛣️</div>
+            <h4 class="font-extrabold text-blue-950 text-lg mb-2">1. මාර්ගය</h4>
+            <p class="text-sm text-slate-700 mb-3">ප්‍රවාහන කටයුතු සඳහා යොදා ගන්නා විවිධ මාවත් ය. සමහරක් මිනිසා විසින් නිර්මාණය කරන අතර සමහරක් ස්වාභාවික ය.</p>
+            <div class="text-xs font-semibold text-blue-800 bg-blue-100/80 rounded-xl p-2.5">
+              වර්ග: මහා මාර්ග, දුම්රිය මාර්ග, ජල මාර්ග, ගුවන් මාර්ග
+            </div>
+          </div>
+
+          <!-- Medium -->
+          <div class="rounded-2xl p-5 bg-gradient-to-b from-emerald-50 to-white border border-emerald-200 shadow-sm">
+            <div class="text-3xl mb-3">🚌</div>
+            <h4 class="font-extrabold text-emerald-950 text-lg mb-2">2. මාධ්‍යය</h4>
+            <p class="text-sm text-slate-700 mb-3">විවිධ ප්‍රවාහන මාර්ගවල ප්‍රවාහන කටයුතු සඳහා යොදා ගන්නා යානවාහන ය.</p>
+            <div class="text-xs font-semibold text-emerald-800 bg-emerald-100/80 rounded-xl p-2.5">
+              නිදසුන්: බස්, දුම්රිය, නැව්, ගුවන් යානා
+            </div>
+          </div>
+
+          <!-- Power -->
+          <div class="rounded-2xl p-5 bg-gradient-to-b from-amber-50 to-white border border-amber-200 shadow-sm">
+            <div class="text-3xl mb-3">⚡</div>
+            <h4 class="font-extrabold text-amber-950 text-lg mb-2">3. බලය</h4>
+            <p class="text-sm text-slate-700 mb-3">ප්‍රවාහන මාධ්‍යයන් ධාවනය කිරීමට භාවිත කරන ශක්තිය යි.</p>
+            <div class="text-xs font-semibold text-amber-800 bg-amber-100/80 rounded-xl p-2.5">
+              නිදසුන්: සූර්ය බලය, ගෑස්, විදුලිය, ඉන්ධන
+            </div>
+          </div>
+
+          <!-- Terminal -->
+          <div class="rounded-2xl p-5 bg-gradient-to-b from-purple-50 to-white border border-purple-200 shadow-sm">
+            <div class="text-3xl mb-3">🚉</div>
+            <h4 class="font-extrabold text-purple-950 text-lg mb-2">4. පර්යන්තය</h4>
+            <p class="text-sm text-slate-700 mb-3">ප්‍රවාහන මාධ්‍යය හැසිරවීම සඳහා භාවිතයට ගන්නා ස්ථානය (නැවතුම්පළ) යි.</p>
+            <div class="text-xs font-semibold text-purple-800 bg-purple-100/80 rounded-xl p-2.5">
+              නිදසුන්: බස් නැවතුම, වරාය, දුම්රිය ස්ථානය, ගුවන් තොටුපළ
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Factors for Selecting a Transport Medium -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <h3 class="text-2xl font-extrabold text-indigo-950 mb-5 flex items-center gap-2">
+          <span>🧭</span>
+          <span>සුදුසු ප්‍රවාහන මාධ්‍යයක් තෝරා ගැනීමේ දී සලකා බලන සාධක</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="font-bold text-indigo-900">1. භාණ්ඩයේ ස්වභාවය</div>
+            <p class="text-sm text-slate-600 mt-1">ස්වරූපය, කල් පැවැත්ම, බර, වටිනාකම. නිදසුන්: බොරතෙල් ප්‍රවාහනයට බවුසර්.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="font-bold text-indigo-900">2. ප්‍රවාහන පිරිවැය</div>
+            <p class="text-sm text-slate-600 mt-1">මුළු වියදම. පිරිවැය වැඩි වූ විට අවසන් ප්‍රතිඵලය වන්නේ භාණ්ඩයේ මිල වැඩි වීමයි.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="font-bold text-indigo-900">3. ධාරිතාව</div>
+            <p class="text-sm text-slate-600 mt-1">වරකට ගෙන යා හැකි භාණ්ඩ ප්‍රමාණය. නිදසුන්: අනෙකුත් ගොඩබිම් මාධ්‍යවලට වඩා වැඩි භාණ්ඩ දුම්රියෙන් ගෙන යා හැකි වීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="font-bold text-indigo-900">4. ආරක්ෂාව</div>
+            <p class="text-sm text-slate-600 mt-1">භාණ්ඩ සුරක්ෂිත ව ගමනාන්තය දක්වා ගෙන යාමට ඇති හැකියාව.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="font-bold text-indigo-900">5. වේගය</div>
+            <p class="text-sm text-slate-600 mt-1">ඉක්මනින් ප්‍රවාහනය කිරීමෙන් කාලය ඉතිරි වී ව්‍යාපාර කටයුතු කාර්යක්ෂම වීම.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+            <div class="font-bold text-indigo-900">6. සුලභතාව</div>
+            <p class="text-sm text-slate-600 mt-1">පහසුවෙන් සපයා ගැනීමේ හැකියාව. නිදසුන්: දුම්රිය නියමිත වේලාවන්ට හා තෝරා ගත් මාර්ගවල පමණක් ධාවනය වීම.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Comparison of the 4 Transport Routes -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-2xl font-extrabold text-indigo-950 flex items-center gap-2">
+              <span>🗺️</span>
+              <span>ප්‍රවාහන මාර්ග — වාසි සහ අවාසි</span>
+            </h3>
+            <p class="text-sm text-slate-600">පාඩමේ සඳහන් පරිදි ප්‍රධාන ප්‍රවාහන මාර්ග 4 සංසන්දනය කරන්න</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="routeFilterBtns">
+            <button data-route="highway" class="route-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white cursor-pointer">මහා මාර්ග</button>
+            <button data-route="railway" class="route-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">දුම්රිය මාර්ග</button>
+            <button data-route="water" class="route-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ජල මාර්ග</button>
+            <button data-route="air" class="route-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ගුවන් මාර්ග</button>
+          </div>
+        </div>
+        <div id="routeDetailCard" class="rounded-2xl bg-slate-50 border border-slate-200 p-6"></div>
+      </div>
+
+      <!-- Interactive Flashcards -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <h3 class="text-2xl font-extrabold text-indigo-950 flex items-center gap-2">
+              <span>🃏</span>
+              <span>අන්තර්ක්‍රියාකාරී මතක කාඩ්පත් (Interactive Cards)</span>
+            </h3>
+            <p class="text-sm text-slate-600">පිළිතුර බැලීමට ඕනෑම කාඩ්පතක් මත Click / Tap කරන්න</p>
+          </div>
+        </div>
+        <div id="flashcardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Lesson Summary -->
+      <div class="rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-sky-800 text-white p-6 sm:p-8 shadow-xl">
+        <h3 class="text-2xl font-extrabold mb-3 flex items-center gap-2">
+          <span>📌</span>
+          <span>පාඩම් සාරාංශය</span>
+        </h3>
+        <p class="text-sky-100 leading-relaxed text-sm sm:text-base">
+          ප්‍රවාහනය යනු භාණ්ඩ හා මගීන් එක් ස්ථානයක සිට තවත් ස්ථානයකට ගෙන යාමයි. එය <strong>මාර්ගය, මාධ්‍යය, බලය, පර්යන්තය</strong> යන මූලිකාංගවලින් සැදුම් ලබයි. භාණ්ඩයේ ස්වභාවය, පිරිවැය, ධාරිතාව, ආරක්ෂාව, වේගය සහ සුලභතාව අනුව <strong>මහා මාර්ග, දුම්රිය, ජල හෝ ගුවන් මාර්ග</strong> තෝරා ගනු ලැබේ. ශ්‍රී ලංකාවේ මහා මාර්ග ප්‍රවාහනය අතිශයින් වැදගත් වන අතර, ජාත්‍යන්තර වෙළෙඳාමේ දී සාගර ප්‍රවාහනය විශාල භාණ්ඩ ප්‍රමාණයක් අඩු ගාස්තුවකින් ගෙන යාමට උපකාරී වේ.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: SIMULATIONS & GAMES                            -->
+    <!-- ========================================================= -->
+    <section id="section-simulations" class="hidden space-y-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white rounded-3xl p-5 shadow border border-indigo-100">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-950">සමාකරණ සහ අධ්‍යාපනික ක්‍රීඩා</h2>
+          <p class="text-sm text-slate-600">පාඩමේ කරුණු ඇසුරෙන් සැකසූ සමාකරණ 2ක් සහ ක්‍රීඩා 2ක්</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-900">
+            ශිෂ්‍ය ලකුණු: <span id="simGameScore">0</span>
+          </div>
+          <button id="resetAllSimGamesBtn" class="px-4 py-2 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer transition">
+            සියල්ල Reset කරන්න
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulation 1: Transport Medium Selector -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">සමාකරණය 01</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-950 mt-2">අවස්ථාවට සුදුසු ප්‍රවාහන මාර්ගය තෝරා ගැනීම</h3>
+          </div>
+          <button id="resetSim1Btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="space-y-4">
+            <label class="block text-sm font-bold text-slate-700">අවස්ථාව තෝරන්න (ක්‍රියාකාරකම 10 ඇසුරෙන්):</label>
+            <select id="sim1Scenario" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="flood">1. ගංවතුරින් අනාථ වූ නැගෙනහිර ප්‍රදේශයේ ජනතාවට වියළි ආහාර බෙදා දීම</option>
+              <option value="engines">2. චීනයේ සිට දුම්රිය එන්ජින් 10ක් ශ්‍රී ලංකාවට ආනයනය කිරීම</option>
+              <option value="urgent">3. හදිසි අවශ්‍යතාවක් සඳහා ගාල්ල සිට කොළඹට යාම</option>
+              <option value="onions">4. යාපනයේ සිට ලූණු තොගයක් කොළඹට ගෙන්වා ගැනීම</option>
+            </select>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button data-sim1="මහා මාර්ග" class="sim1-choice p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 font-bold text-sm cursor-pointer transition">🛣️ මහා මාර්ග</button>
+              <button data-sim1="දුම්රිය මාර්ග" class="sim1-choice p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 font-bold text-sm cursor-pointer transition">🚆 දුම්රිය මාර්ග</button>
+              <button data-sim1="ජල මාර්ග" class="sim1-choice p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 font-bold text-sm cursor-pointer transition">🚢 ජල මාර්ග</button>
+              <button data-sim1="ගුවන් මාර්ග" class="sim1-choice p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 font-bold text-sm cursor-pointer transition">✈️ ගුවන් මාර්ග</button>
+            </div>
+          </div>
+
+          <div id="sim1Feedback" class="rounded-2xl p-5 bg-slate-50 border border-slate-200 min-h-[160px] flex flex-col justify-center">
+            <p class="text-slate-600 text-sm sm:text-base">අවස්ථාවක් තෝරා, ඊට වඩාත් සුදුසු ප්‍රවාහන මාර්ගය මත Click කරන්න (+10 ලකුණු).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulation 2: Cost & Capacity Impact Simulator -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-800">සමාකරණය 02</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-950 mt-2">ප්‍රවාහන පිරිවැය හා භාණ්ඩ මිල සමාකරණය</h3>
+          </div>
+          <button id="resetSim2Btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-700 mb-1">
+                <span>ප්‍රවාහන පිරිවැය (රු.)</span>
+                <span id="sim2CostVal">5,000</span>
+              </div>
+              <input id="sim2CostSlider" type="range" min="1000" max="25000" step="1000" value="5000" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold text-slate-700 mb-1">
+                <span>මූලික භාණ්ඩ නිෂ්පාදන පිරිවැය (රු.)</span>
+                <span id="sim2BaseVal">20,000</span>
+              </div>
+              <input id="sim2BaseSlider" type="range" min="5000" max="50000" step="1000" value="20000" class="w-full accent-sky-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 space-y-3">
+            <div class="text-xs uppercase tracking-wider text-sky-300 font-bold">පාඩම් සංකල්පය: පිරිවැය → මිල</div>
+            <div class="text-2xl sm:text-3xl font-extrabold">
+              මුළු පිරිවැය: රු. <span id="sim2TotalVal">25,000</span>
+            </div>
+            <p id="sim2Note" class="text-sm text-sky-100 leading-relaxed">
+              ප්‍රවාහන පිරිවැය වැඩි වූ විට එහි අවසන් ප්‍රතිඵලය වන්නේ භාණ්ඩයේ මිල වැඩි වීමයි.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game 1: Component Matching Game -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">ක්‍රීඩාව 01</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-950 mt-2">මූලිකාංග ගැළපුම් ක්‍රීඩාව (ක්‍රියාකාරකම 09 ඇසුරෙන්)</h3>
+          </div>
+          <button id="resetGame1Btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <div id="game1Container" class="space-y-4"></div>
+        <div id="game1Feedback" class="mt-4 text-sm font-bold text-indigo-900"></div>
+      </div>
+
+      <!-- Game 2: True / False Rapid Challenge -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">ක්‍රීඩාව 02</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-950 mt-2">හරි / වැරදි වේගවත් අභියෝගය</h3>
+          </div>
+          <button id="resetGame2Btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-5 space-y-4">
+          <div class="flex items-center justify-between text-xs font-bold text-amber-900">
+            <span>ප්‍රශ්නය <span id="game2Index">1</span> / <span id="game2Total">6</span></span>
+            <span>මෙම ක්‍රීඩාවේ ලකුණු: <span id="game2Score">0</span></span>
+          </div>
+          <p id="game2Statement" class="text-lg font-bold text-slate-900"></p>
+          <div class="flex flex-wrap gap-3">
+            <button id="game2TrueBtn" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">✓ හරි (True)</button>
+            <button id="game2FalseBtn" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">✕ වැරදි (False)</button>
+          </div>
+          <div id="game2Feedback" class="text-sm font-semibold text-slate-700 min-h-[24px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: QUIZ (20 MCQs)                                 -->
+    <!-- ========================================================= -->
+    <section id="section-quiz" class="hidden space-y-8">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg border border-indigo-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-950">ප්‍රවාහනය — බහුවරණ ප්‍රශ්නාවලිය (20)</h2>
+            <p class="text-sm text-slate-600">පහසු, මධ්‍යම සහ අපහසු මට්ටම්වල ප්‍රශ්න 20ක් ඇතුළත් වේ</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-4 py-2 rounded-xl bg-indigo-100 text-indigo-900 font-bold text-sm">
+              පිළිතුරු දුන් ගණන: <span id="quizAnsweredCount">0</span> / 20
+            </span>
+            <button id="resetQuizBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">
+              Quiz Reset
+            </button>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-6"></div>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200">
+          <button id="submitQuizBtn" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white font-extrabold text-base shadow-lg cursor-pointer">
+            ප්‍රශ්නාවලිය අවසන් කර ලකුණු බලන්න
+          </button>
+          <div id="quizResultBox" class="hidden w-full sm:w-auto rounded-2xl bg-indigo-950 text-white px-6 py-4 space-y-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-16 bg-slate-900 text-slate-300 py-8 px-4 text-center text-sm">
+    <div class="max-w-5xl mx-auto space-y-1">
+      <div class="font-bold text-white">Interactive Learning Website — ප්‍රවාහනය (Grade 11 Business Studies)</div>
+      <div>Created by: Mrs.E.N Madhushani PD26712390 • School: Royal College Colombo 7</div>
+    </div>
+  </footer>
+
+  <script>
+    // =============================================================
+    // DATA (Strictly based on the attached Grade 11 lesson images)
+    // =============================================================
+    const ROUTE_DATA = {
+      highway: {
+        title: 'මහා මාර්ග ප්‍රවාහනය',
+        desc: 'ගොඩබිමෙහි පිහිටි මාර්ග යොදා ගනිමින් කරන ප්‍රවාහනය යි. ශ්‍රී ලංකාවේ ප්‍රවාහන පද්ධතිය තුළ අතිශයින් වැදගත් වේ.',
+        pros: [
+          'ගමනාන්තය දක්වා ම යොදා ගත හැකි වීම',
+          'ඕනෑම වේලාවක යොදාගත හැකි වීම'
+        ],
+        cons: [
+          'මාර්ග තදබදය ඇති විටක දී ප්‍රමාද වීම',
+          'මාර්ග අනතුරු සාපේක්ෂ වශයෙන් වැඩි වීම',
+          'පරිසර දූෂණයට ඇති බලපෑම'
+        ]
+      },
+      railway: {
+        title: 'දුම්රිය මාර්ග ප්‍රවාහනය',
+        desc: 'භාණ්ඩ හා මගීන් ප්‍රවාහනය සඳහා දුම්රිය මාර්ග යොදා ගනිමින් කරනු ලබන ප්‍රවාහනය යි. (උදා: මුහුදුබඩ, උඩරට, උතුරු හා කැලණි වැලි දුම්රිය මාර්ග)',
+        pros: [
+          'විශාල වශයෙන් මගීන් හා භාණ්ඩ ප්‍රමාණයක් එකවර ප්‍රවාහනය කළ හැකි වීම',
+          'දුර ගමන් සඳහා විශේෂ සේවාවන් තිබීම (නිරීක්ෂණ, නිදන, වායු සමීකරණ මැදිරි, ආපනශාලා)',
+          'දුම්රිය මාර්ග තදබදයක් ඇති නොවීම'
+        ],
+        cons: [
+          'නියමිත වේලාවන්ට සහ තෝරා ගත් මාර්ගවල පමණක් ධාවනය වීම නිසා අවශ්‍ය ඕනෑම අවස්ථාවක යොදා ගැනීමට නොහැකි වීම'
+        ]
+      },
+      water: {
+        title: 'ජල මාර්ග ප්‍රවාහනය',
+        desc: 'සාගර, ගංගා, ඇළ මාර්ග ආදී ජල මාර්ග යොදා ගනිමින් සිදු කරන ප්‍රවාහනය යි. අපේ රටේ බහුල ව භාවිත වන්නේ සාගර ප්‍රවාහනයයි.',
+        pros: [
+          'එකවර භාණ්ඩ හා මගීන් විශාල ප්‍රමාණයක් ප්‍රවාහනය කළ හැකි වීම',
+          'ප්‍රවාහන ගාස්තු සාපේක්ෂ ව අඩු වීම',
+          'ජාත්‍යන්තර වෙළෙඳාම සඳහා පිටිවහලක් වීම',
+          'බරින් වැඩි භාණ්ඩ ප්‍රවාහනය කළ හැකි වීම'
+        ],
+        cons: [
+          'ප්‍රවාහනයට වැඩි කාලයක් ගතවීම (නැව්වල වේගය සාපේක්ෂ ව අඩු නිසා)',
+          'සෑම ගමනාන්තයක් සඳහාම යොදාගත නොහැකි වීම'
+        ]
+      },
+      air: {
+        title: 'ගුවන් මාර්ග ප්‍රවාහනය',
+        desc: 'ගුවන් මාර්ග ඔස්සේ සිදු කරන වේගවත් ප්‍රවාහනය වන අතර, ජාත්‍යන්තර වෙළෙඳාම සඳහා ද පිටිවහලක් වේ.',
+        pros: [
+          'ඉක්මනින් හා ජාත්‍යන්තර වෙළෙඳාම සඳහා පිටිවහලක් වීම'
+        ],
+        cons: [
+          'ප්‍රවාහන වියදම අධික වීම',
+          'අනතුරක දී සිදුවන විනාශය වැඩි වීම',
+          'බරින් අධික භාණ්ඩ ප්‍රවාහනය කළ නොහැකි වීම'
+        ]
+      }
+    };
+
+    const FLASHCARDS = [
+      { q: 'ප්‍රවාහනය යනු කුමක්ද?', a: 'කිසියම් ස්ථානයක සිට තවත් ස්ථානයකට භාණ්ඩ හා මගීන් ගෙනයාම ප්‍රවාහනය යි.' },
+      { q: 'පර්යන්තය යනු කුමක්ද?', a: 'ප්‍රවාහන මාධ්‍යය හැසිරවීම සඳහා භාවිතයට ගන්නා ස්ථානය (නැවතුම්පළ) යි.' },
+      { q: 'ධාරිතාව යනු කුමක්ද?', a: 'ප්‍රවාහන මාධ්‍යයක් මගින් වරකට ගෙන යා හැකි භාණ්ඩ ප්‍රමාණය යි.' },
+      { q: 'ප්‍රවාහන පිරිවැය වැඩි වූ විට කුමක් සිදු වේද?', a: 'එහි අවසන් ප්‍රතිඵලය වන්නේ භාණ්ඩයේ මිල වැඩි වීමයි.' },
+      { q: 'බොරතෙල් ප්‍රවාහනයට යොදා ගන්නා නිදසුනක්?', a: 'බවුසර් යොදා ගැනීම (භාණ්ඩයේ ස්වභාවය අනුව).' },
+      { q: 'ශ්‍රී ලංකාවේ බහුල ව භාවිත වන ජල ප්‍රවාහනය?', a: 'සාගර ප්‍රවාහනයයි.' }
+    ];
+
+    const SIM1_SCENARIOS = {
+      flood: {
+        best: ['මහා මාර්ග', 'ගුවන් මාර්ග'],
+        reason: 'ගංවතුරින් අනාථ වූ ප්‍රදේශයට කඩිනමින් වියළි ආහාර බෙදා දීමට අවශ්‍ය බැවින් මහා මාර්ග හෝ ගුවන් මාර්ග සුදුසු ය.'
+      },
+      engines: {
+        best: ['ජල මාර්ග'],
+        reason: 'චීනයේ සිට දුම්රිය එන්ජින් 10ක් වැනි බරින් හා ප්‍රමාණයෙන් අධික භාණ්ඩ ජාත්‍යන්තර වශයෙන් ගෙන ඒමට සාගර (ජල) මාර්ග වඩාත් සුදුසු ය.'
+      },
+      urgent: {
+        best: ['මහා මාර්ග'],
+        reason: 'ගාල්ල සිට කොළඹට හදිසි අවශ්‍යතාවක දී ගමනාන්තය දක්වා ම ඕනෑම වේලාවක යොදා ගත හැකි මහා මාර්ග ප්‍රවාහනය සුදුසු ය.'
+      },
+      onions: {
+        best: ['මහා මාර්ග', 'දුම්රිය මාර්ග'],
+        reason: 'යාපනයේ සිට කොළඹට ලූණු තොගයක් ගෙන ඒමට විශාල ධාරිතාවක් ඇති දුම්රිය හෝ ගමනාන්තය දක්වා යා හැකි මහා මාර්ග යොදා ගත හැකි ය.'
+      }
+    };
+
+    const GAME1_ITEMS = [
+      { id: 1, text: '01. කොළඹ වරාය පුළුල් කිරීම', answer: 'පර්යන්තය' },
+      { id: 2, text: '04. ශ්‍රී ලංකා ගමනාගමන මණ්ඩලය කුඩා බස් රථ 200ක් ආනයනය කිරීම', answer: 'මාධ්‍යය' },
+      { id: 3, text: '05. රථවාහන ධාවනය සඳහා සූර්ය බල පද්ධති හඳුන්වා දීම', answer: 'බලය' },
+      { id: 4, text: '08. ගම්බද ප්‍රදේශවල අබලන් මාර්ග කොන්ක්‍රීට් යොදා ක්‍රමවත් කිරීම', answer: 'මාර්ගය' }
+    ];
+
+    const GAME2_ITEMS = [
+      { s: 'ප්‍රවාහනය යනු රථ වාහන සමූහයක් පමණි.', ans: false, exp: 'වැරදි ය. එය මාර්ගය, මාධ්‍යය, බලය, පර්යන්තය යන මූලිකාංගවලින් සැදුම් ලත් පද්ධතියකි.' },
+      { s: 'ප්‍රවාහන පිරිවැය වැඩි වූ විට භාණ්ඩයේ මිල වැඩි වේ.', ans: true, exp: 'හරි ය. පාඩමේ සඳහන් පරිදි එහි අවසන් ප්‍රතිඵලය භාණ්ඩයේ මිල වැඩි වීමයි.' },
+      { s: 'දුම්රිය මාර්ගවල සාමාන්‍යයෙන් මාර්ග තදබදයක් ඇති නොවේ.', ans: true, exp: 'හරි ය. නියමිත කාලසටහනකට සීමිත දුම්රිය සංඛ්‍යාවක් ධාවනය වන බැවින් තදබදයක් නැත.' },
+      { s: 'ගුවන් මාර්ග මගින් බරින් අධික භාණ්ඩ පහසුවෙන් ප්‍රවාහනය කළ හැකි ය.', ans: false, exp: 'වැරදි ය. බොහෝ විට බරින් වැඩි භාණ්ඩ ප්‍රවාහනයට ගුවන් මාර්ග යොදා ගත නොහැකි ය.' },
+      { s: 'ජල මාර්ග ප්‍රවාහනයේ දී නැව්වල වේගය සාපේක්ෂ ව අඩු නිසා වැඩි කාලයක් ගත වේ.', ans: true, exp: 'හරි ය. ඈත රටවලට ප්‍රවාහනයේ දී වැඩි කාලයක් ගත වේ.' },
+      { s: 'ඕනෑම අවස්ථාවක පහසුවෙන්ම යොදා ගත හැකි මාධ්‍යයක් ලෙස දුම්රිය හැඳින්වේ.', ans: false, exp: 'වැරදි ය. නියමිත වේලාවන්ට හා තෝරා ගත් මාර්ගවල පමණක් ධාවනය වීම එහි සුලභතාවට බාධාවකි.' },
+      { s: 'ප්‍රවාහන මාධ්‍යයක් මගින් වරකට ගෙන යා හැකි භාණ්ඩ ප්‍රමාණය ධාරිතාව ලෙස හැඳින්වේ.', ans: true, exp: 'හරි ය. ව්‍යාපාරිකයා භාණ්ඩ ප්‍රමාණය මත සුදුසු මාර්ගය හා මාධ්‍යය තෝරා ගත යුතු ය.' },
+      { s: 'ශ්‍රී ලංකාවේ ප්‍රවාහන පද්ධතිය තුළ මහා මාර්ග ප්‍රවාහනය අතිශයින් වැදගත් වේ.', ans: true, exp: 'හරි ය. ගමනාන්තය දක්වා ම සහ ඕනෑම වේලාවක යොදා ගත හැකි වීම එයට හේතුවකි.' },
+      { s: 'සියලු ප්‍රවාහන මාර්ග මිනිසා විසින් නිර්මාණය කරන ලද ඒවා වේ.', ans: false, exp: 'වැරදි ය. සමහර මාර්ග මිනිසා විසින් නිර්මාණය කරන අතර සමහර මාර්ග ස්වාභාවික ඒවා වේ.' },
+      { s: 'සාගර ප්‍රවාහනය ජාත්‍යන්තර වෙළෙඳාමේ ප්‍රවර්ධනයට පිටිවහලක් වේ.', ans: true, exp: 'හරි ය. අඩු ගාස්තුවකින් විශාල භාණ්ඩ ප්‍රමාණයක් ප්‍රවාහනය කළ හැකි වීම නිසා ය.' }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      // Easy (1-7)
+      { level: 'පහසු', q: 'ප්‍රවාහනය ලෙස හැඳින්වෙන්නේ කුමක්ද?', opts: ['භාණ්ඩ ගබඩා කිරීම', 'කිසියම් ස්ථානයක සිට තවත් ස්ථානයකට භාණ්ඩ හා මගීන් ගෙනයාම', 'භාණ්ඩ ඇසුරුම් කිරීම', 'මිල නියම කිරීම'], ans: 1 },
+      { level: 'පහසු', q: 'ප්‍රවාහනයේ මූලිකාංග ගණන කීයද?', opts: ['2', '3', '4', '5'], ans: 2 },
+      { level: 'පහසු', q: 'පහත සඳහන් ඒවායින් ප්‍රවාහන මූලිකාංගයක් නොවන්නේ කුමක්ද?', opts: ['මාර්ගය', 'මාධ්‍යය', 'බලය', 'රක්ෂණය'], ans: 3 },
+      { level: 'පහසු', q: 'ප්‍රවාහන මාධ්‍යය හැසිරවීම සඳහා භාවිත කරන ස්ථානය කුමක්ද?', opts: ['පර්යන්තය', 'ඉන්ධන පිරවුම්හල', 'ගබඩාව', 'කාර්යාලය'], ans: 0 },
+      { level: 'පහසු', q: 'පහත සඳහන් ඒවායින් ප්‍රවාහන මාධ්‍යයකට නිදසුනක් වන්නේ කුමක්ද?', opts: ['වරාය', 'බස් රථය', 'බස් නැවතුම', 'සූර්ය බලය'], ans: 1 },
+      { level: 'පහසු', q: 'බලය යන මූලිකාංගයට නිදසුනක් වන්නේ කුමක්ද?', opts: ['දුම්රිය ස්ථානය', 'ගුවන් තොටුපළ', 'විදුලිය', 'නැව'], ans: 2 },
+      { level: 'පහසු', q: 'ශ්‍රී ලංකාවේ ප්‍රවාහන පද්ධතිය තුළ අතිශයින් වැදගත් වන්නේ කුමන ප්‍රවාහනයද?', opts: ['ගුවන් මාර්ග', 'මහා මාර්ග', 'ගංගා මාර්ග', 'ඇළ මාර්ග'], ans: 1 },
+      // Medium (8-14)
+      { level: 'මධ්‍යම', q: 'ප්‍රවාහන පිරිවැය වැඩි වූ විට එහි අවසන් ප්‍රතිඵලය වන්නේ කුමක්ද?', opts: ['භාණ්ඩයේ මිල අඩු වීම', 'භාණ්ඩයේ මිල වැඩි වීම', 'ධාරිතාව වැඩි වීම', 'දුර අඩු වීම'], ans: 1 },
+      { level: 'මධ්‍යම', q: 'ප්‍රවාහන මාධ්‍යයක් මගින් වරකට ගෙන යා හැකි භාණ්ඩ ප්‍රමාණය හඳුන්වන්නේ කෙසේද?', opts: ['වේගය', 'සුලභතාව', 'ධාරිතාව', 'පිරිවැය'], ans: 2 },
+      { level: 'මධ්‍යම', q: 'බොරතෙල් ප්‍රවාහනය සඳහා බවුසර් යොදා ගැනීම කුමන සාධකයට නිදසුනක්ද?', opts: ['භාණ්ඩයේ ස්වභාවය', 'සුලභතාව', 'පර්යන්තය', 'මාර්ග තදබදය'], ans: 0 },
+      { level: 'මධ්‍යම', q: 'දුම්රිය මාර්ග ප්‍රවාහනයේ වාසියක් වන්නේ කුමක්ද?', opts: ['ඕනෑම වේලාවක යා හැකි වීම', 'මාර්ග තදබදයක් ඇති නොවීම', 'පිරිවැය ශුන්‍ය වීම', 'නිවසටම යා හැකි වීම'], ans: 1 },
+      { level: 'මධ්‍යම', q: 'අපේ රටේ බහුල ව භාවිත වන ජල ප්‍රවාහනය කුමක්ද?', opts: ['ගංගා ප්‍රවාහනය', 'ඇළ ප්‍රවාහනය', 'සාගර ප්‍රවාහනය', 'වැව් ප්‍රවාහනය'], ans: 2 },
+      { level: 'මධ්‍යම', q: 'ජාත්‍යන්තර වෙළෙඳාම සඳහා සාගර ප්‍රවාහනය වැදගත් වීමට හේතුවක් වන්නේ:', opts: ['බරින් වැඩි භාණ්ඩ විශාල ප්‍රමාණයක් අඩු ගාස්තුවකින් ගෙන යා හැකි වීම', 'ඉතා කෙටි වේලාවකින් ගමන් කිරීම', 'සෑම ගමනාන්තයකටම යා හැකි වීම', 'අනතුරු සිදු නොවීම'], ans: 0 },
+      { level: 'මධ්‍යම', q: 'ගුවන් මාර්ග ප්‍රවාහනයේ අවාසියක් නොවන්නේ කුමක්ද?', opts: ['ප්‍රවාහන වියදම අධික වීම', 'අනතුරක දී විනාශය වැඩි වීම', 'බරින් අධික භාණ්ඩ ගෙන යා නොහැකි වීම', 'විශාල භාණ්ඩ ප්‍රමාණයක් අඩු ගාස්තුවකින් ගෙන යා හැකි වීම'], ans: 3 },
+      // Difficult (15-20)
+      { level: 'අපහසු', q: 'ක්‍රියාකාරකම 09 අනුව, “ගුවන් සමාගමක් විසින් නව ගුවන් යානා 3ක් මිලට ගැනීම” අයත් වන්නේ:', opts: ['මාර්ගයට', 'මාධ්‍යයට', 'බලයට', 'පර්යන්තයට'], ans: 1 },
+      { level: 'අපහසු', q: '“සියලු පහසුකම් සහිත නව දුම්රිය නැවතුම්පළවල් 2ක් සැකසීම” අයත් වන්නේ:', opts: ['පර්යන්තයට', 'බලයට', 'මාධ්‍යයට', 'වේගයට'], ans: 0 },
+      { level: 'අපහසු', q: 'සුලභතාව යන සාධකය විස්තර කිරීමට පාඩමේ දී ඇති නිදසුන කුමක්ද?', opts: ['බොරතෙල් බවුසර්', 'දුම්රිය නියමිත වේලාවන්ට හා තෝරා ගත් මාර්ගවල පමණක් ධාවනය වීම', 'කොළඹ වරාය පුළුල් කිරීම', 'සූර්ය බල පද්ධති'], ans: 1 },
+      { level: 'අපහසු', q: '“මාතර - කතරගම නව මාර්ගයක් ඉදි කිරීමට සැලසුම් කිරීම” කුමන මූලිකාංගයට අදාළද?', opts: ['මාධ්‍යය', 'පර්යන්තය', 'මාර්ගය', 'බලය'], ans: 2 },
+      { level: 'අපහසු', q: 'ජල මාර්ග ප්‍රවාහනය සෑම ගමනාන්තයක් සඳහාම යොදාගත නොහැකි වීමට හේතුව:', opts: ['නැව්වල වේගය අඩු වීම', 'ඇතැම් රටවලට හා ප්‍රදේශවලට සාගරය සම්බන්ධ වී නැති වීම', 'ගාස්තු වැඩි වීම', 'වරාය නොමැති වීම'], ans: 1 },
+      { level: 'අපහසු', q: 'ව්‍යාපාරික කටයුතු කාර්යක්ෂම කිරීමට ප්‍රවාහනය දායක වන ආකාරයක් නොවන්නේ:', opts: ['නිෂ්පාදන සඳහා සම්පත් ලබා ගැනීම', 'භාණ්ඩ වෙළෙඳපොළට බෙදා හැරීම', 'සේවකයන් ප්‍රවාහනය', 'භාණ්ඩවල ගුණාත්මකභාවය වෙනස් කිරීම'], ans: 3 }
+    ];
+
+    // =============================================================
+    // STATE
+    // =============================================================
+    let sim1Points = 0;
+    let game1Points = 0;
+    let game2Deck = [];
+    let game2Index = 0;
+    let game2Score = 0;
+    let game2Answered = false;
+    const quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+    let lastQuizScore = null;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateHeaderScores() {
+      const totalSimGame = sim1Points + game1Points + game2Score;
+      document.getElementById('simGameScore').textContent = totalSimGame;
+      document.getElementById('headerScore').textContent = totalSimGame + (lastQuizScore ?? 0);
+      document.getElementById('headerQuizScore').textContent = lastQuizScore === null ? '-' : `${lastQuizScore}/20`;
+    }
+
+    // =============================================================
+    // TABS
+    // =============================================================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.classList.remove('tab-active');
+          b.classList.add('bg-white/10', 'hover:bg-white/20');
+        });
+        btn.classList.add('tab-active');
+        btn.classList.remove('bg-white/10', 'hover:bg-white/20');
+
+        document.getElementById('section-lesson').classList.toggle('hidden', target !== 'lesson');
+        document.getElementById('section-simulations').classList.toggle('hidden', target !== 'simulations');
+        document.getElementById('section-quiz').classList.toggle('hidden', target !== 'quiz');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // =============================================================
+    // LESSON RENDERING
+    // =============================================================
+    function renderRoute(key) {
+      const data = ROUTE_DATA[key];
+      document.querySelectorAll('.route-btn').forEach(b => {
+        const active = b.dataset.route === key;
+        b.className = `route-btn px-3.5 py-2 rounded-xl text-sm font-bold cursor-pointer transition ${
+          active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+      });
+      document.getElementById('routeDetailCard').innerHTML = `
+        <h4 class="text-xl font-extrabold text-indigo-950 mb-2">${data.title}</h4>
+        <p class="text-slate-700 text-sm sm:text-base mb-4">${data.desc}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+            <div class="font-bold text-emerald-900 mb-2">✓ වාසි</div>
+            <ul class="list-disc list-inside text-sm text-emerald-950 space-y-1">
+              ${data.pros.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4">
+            <div class="font-bold text-rose-900 mb-2">✕ අවාසි</div>
+            <ul class="list-disc list-inside text-sm text-rose-950 space-y-1">
+              ${data.cons.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcardsGrid');
+      grid.innerHTML = FLASHCARDS.map((fc, idx) => `
+        <div class="flip-card h-44 cursor-pointer" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" aria-label="මතක කාඩ්පත ${idx + 1}">
+          <div class="flip-inner relative w-full h-full">
+            <div class="flip-face absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-600 text-white p-5 flex flex-col justify-between shadow-md">
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 self-start px-2.5 py-0.5 rounded-full">ප්‍රශ්නය #${idx + 1}</span>
+              <p class="font-bold text-base sm:text-lg leading-snug">${fc.q}</p>
+              <span class="text-xs text-sky-100">පිළිතුර බැලීමට Click කරන්න →</span>
+            </div>
+            <div class="flip-face flip-back absolute inset-0 rounded-2xl bg-white border-2 border-indigo-400 p-5 flex flex-col justify-between shadow-md">
+              <span class="text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 self-start px-2.5 py-0.5 rounded-full">පිළිතුර</span>
+              <p class="font-semibold text-sm sm:text-base text-slate-800 leading-relaxed">${fc.a}</p>
+              <span class="text-xs text-indigo-600 font-semibold">ආපසු හැරවීමට Click කරන්න</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =============================================================
+    // SIMULATION 1
+    // =============================================================
+    const sim1Answered = new Set();
+    document.querySelectorAll('.sim1-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const scenarioKey = document.getElementById('sim1Scenario').value;
+        const chosen = btn.dataset.sim1;
+        const info = SIM1_SCENARIOS[scenarioKey];
+        const isCorrect = info.best.includes(chosen);
+        const fb = document.getElementById('sim1Feedback');
+
+        if (isCorrect) {
+          if (!sim1Answered.has(scenarioKey)) {
+            sim1Answered.add(scenarioKey);
+            sim1Points += 10;
+            updateHeaderScores();
+          }
+          fb.className = 'rounded-2xl p-5 bg-emerald-50 border border-emerald-300 min-h-[160px] flex flex-col justify-center';
+          fb.innerHTML = `<div class="font-extrabold text-emerald-900 text-lg mb-1">✓ නිවැරදි තේරීම! (${chosen})</div><p class="text-sm text-emerald-950">${info.reason}</p>`;
+          showToast('නිවැරදි ය! +10 ලකුණු', 'success');
+        } else {
+          fb.className = 'rounded-2xl p-5 bg-rose-50 border border-rose-300 min-h-[160px] flex flex-col justify-center';
+          fb.innerHTML = `<div class="font-extrabold text-rose-900 text-lg mb-1">✕ වඩාත් සුදුසු නොවේ (${chosen})</div><p class="text-sm text-rose-950">සුදුසු මාර්ග: <strong>${info.best.join(' හෝ ')}</strong>. ${info.reason}</p>`;
+          showToast('නැවත උත්සාහ කරන්න!', 'error');
+        }
+      });
+    });
+
+    document.getElementById('resetSim1Btn').addEventListener('click', () => {
+      sim1Points = 0;
+      sim1Answered.clear();
+      document.getElementById('sim1Feedback').className = 'rounded-2xl p-5 bg-slate-50 border border-slate-200 min-h-[160px] flex flex-col justify-center';
+      document.getElementById('sim1Feedback').innerHTML = '<p class="text-slate-600 text-sm sm:text-base">සමාකරණය Reset කරන ලදී. අවස්ථාවක් තෝරා මාර්ගය තෝරන්න.</p>';
+      updateHeaderScores();
+    });
+
+    // =============================================================
+    // SIMULATION 2
+    // =============================================================
+    function updateSim2() {
+      const cost = Number(document.getElementById('sim2CostSlider').value);
+      const base = Number(document.getElementById('sim2BaseSlider').value);
+      const total = cost + base;
+      document.getElementById('sim2CostVal').textContent = cost.toLocaleString();
+      document.getElementById('sim2BaseVal').textContent = base.toLocaleString();
+      document.getElementById('sim2TotalVal').textContent = total.toLocaleString();
+      document.getElementById('sim2Note').textContent = cost > 12000
+        ? 'ප්‍රවාහන පිරිවැය ඉහළ මට්ටමක පවතී — එබැවින් භාණ්ඩයේ අවසන් මිල ද සැලකිය යුතු ලෙස ඉහළ යනු ඇත.'
+        : 'ප්‍රවාහන පිරිවැය සාපේක්ෂ ව අඩු ය — එය භාණ්ඩයේ මිල පාලනය කිරීමට උපකාරී වේ.';
+    }
+    document.getElementById('sim2CostSlider').addEventListener('input', updateSim2);
+    document.getElementById('sim2BaseSlider').addEventListener('input', updateSim2);
+    document.getElementById('resetSim2Btn').addEventListener('click', () => {
+      document.getElementById('sim2CostSlider').value = 5000;
+      document.getElementById('sim2BaseSlider').value = 20000;
+      updateSim2();
+    });
+
+    // =============================================================
+    // GAME 1: MATCHING
+    // =============================================================
+    const game1State = {};
+    function renderGame1() {
+      const container = document.getElementById('game1Container');
+      const options = ['මාර්ගය', 'මාධ්‍යය', 'බලය', 'පර්යන්තය'];
+      container.innerHTML = GAME1_ITEMS.map(item => `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="font-semibold text-sm sm:text-base text-slate-800">${item.text}</div>
+          <select data-g1="${item.id}" class="g1-select rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-indigo-900">
+            <option value="">-- මූලිකාංගය තෝරන්න --</option>
+            ${options.map(o => `<option value="${o}" ${game1State[item.id] === o ? 'selected' : ''}>${o}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.g1-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const id = Number(sel.dataset.g1);
+          const item = GAME1_ITEMS.find(x => x.id === id);
+          game1State[id] = sel.value;
+
+          let score = 0;
+          GAME1_ITEMS.forEach(x => { if (game1State[x.id] === x.answer) score += 5; });
+          game1Points = score;
+          updateHeaderScores();
+
+          if (sel.value === item.answer) {
+            showToast(`"${item.answer}" නිවැරදි ය!`, 'success');
+          } else if (sel.value) {
+            showToast('නැවත සිතා බලන්න!', 'error');
+          }
+          document.getElementById('game1Feedback').textContent = `ගැළපුම් ක්‍රීඩාවේ ලකුණු: ${game1Points} / ${GAME1_ITEMS.length * 5}`;
+        });
+      });
+    }
+
+    document.getElementById('resetGame1Btn').addEventListener('click', () => {
+      Object.keys(game1State).forEach(k => delete game1State[k]);
+      game1Points = 0;
+      document.getElementById('game1Feedback').textContent = '';
+      renderGame1();
+      updateHeaderScores();
+    });
+
+    // =============================================================
+    // GAME 2: TRUE / FALSE
+    // =============================================================
+    function startGame2Deck() {
+      game2Deck = shuffleArray(GAME2_ITEMS);
+      game2Index = 0;
+      game2Answered = false;
+    }
+
+    function renderGame2() {
+      if (!game2Deck.length) {
+        startGame2Deck();
+      }
+      const item = game2Deck[game2Index];
+      document.getElementById('game2Index').textContent = game2Index + 1;
+      document.getElementById('game2Total').textContent = game2Deck.length;
+      document.getElementById('game2Score').textContent = game2Score;
+      document.getElementById('game2Statement').textContent = item.s;
+      document.getElementById('game2Feedback').textContent = '';
+      game2Answered = false;
+    }
+
+    function answerGame2(userAns) {
+      if (game2Answered) return;
+      game2Answered = true;
+      const item = game2Deck[game2Index];
+      const fb = document.getElementById('game2Feedback');
+      if (userAns === item.ans) {
+        game2Score += 5;
+        fb.className = 'text-sm font-bold text-emerald-700';
+        fb.textContent = `✓ නිවැරදි ය! (+5) — ${item.exp}`;
+        showToast('හරි! +5 ලකුණු', 'success');
+      } else {
+        fb.className = 'text-sm font-bold text-rose-700';
+        fb.textContent = `✕ වැරදි ය! — ${item.exp}`;
+        showToast('වැරදි පිළිතුරක්', 'error');
+      }
+      updateHeaderScores();
+      document.getElementById('game2Score').textContent = game2Score;
+
+      setTimeout(() => {
+        if (game2Index < game2Deck.length - 1) {
+          game2Index += 1;
+          renderGame2();
+        } else {
+          fb.textContent += ` | ක්‍රීඩාව අවසන්! මුළු ලකුණු: ${game2Score}/${game2Deck.length * 5}`;
+        }
+      }, 1500);
+    }
+
+    document.getElementById('game2TrueBtn').addEventListener('click', () => answerGame2(true));
+    document.getElementById('game2FalseBtn').addEventListener('click', () => answerGame2(false));
+    document.getElementById('resetGame2Btn').addEventListener('click', () => {
+      game2Score = 0;
+      startGame2Deck();
+      renderGame2();
+      updateHeaderScores();
+    });
+
+    document.getElementById('resetAllSimGamesBtn').addEventListener('click', () => {
+      sim1Points = 0;
+      sim1Answered.clear();
+      Object.keys(game1State).forEach(k => delete game1State[k]);
+      game1Points = 0;
+      game2Score = 0;
+      startGame2Deck();
+      document.getElementById('sim2CostSlider').value = 5000;
+      document.getElementById('sim2BaseSlider').value = 20000;
+      updateSim2();
+      renderGame1();
+      renderGame2();
+      document.getElementById('game1Feedback').textContent = '';
+      document.getElementById('sim1Feedback').innerHTML = '<p class="text-slate-600 text-sm sm:text-base">සියල්ල Reset කරන ලදී.</p>';
+      updateHeaderScores();
+      showToast('සමාකරණ සහ ක්‍රීඩා Reset කරන ලදී', 'success');
+    });
+
+    // =============================================================
+    // QUIZ (20 MCQs)
+    // =============================================================
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      const badgeColor = {
+        'පහසු': 'bg-emerald-100 text-emerald-800',
+        'මධ්‍යම': 'bg-amber-100 text-amber-800',
+        'අපහසු': 'bg-rose-100 text-rose-800'
+      };
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-indigo-950">ප්‍රශ්නය ${qIdx + 1}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor[item.level]}">${item.level}</span>
+          </div>
+          <p class="font-semibold text-slate-900 text-base">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${item.opts.map((opt, oIdx) => {
+              const checked = quizAnswers[qIdx] === oIdx ? 'checked' : '';
+              return `
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer text-sm">
+                  <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" ${checked} class="accent-indigo-600" />
+                  <span>${opt}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const qIdx = Number(radio.name.split('-')[2]);
+          quizAnswers[qIdx] = Number(radio.value);
+          const answered = quizAnswers.filter(v => v !== null).length;
+          document.getElementById('quizAnsweredCount').textContent = answered;
+        });
+      });
+    }
+
+    document.getElementById('submitQuizBtn').addEventListener('click', () => {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        if (quizAnswers[idx] === item.ans) score += 1;
+      });
+      lastQuizScore = score;
+      const pct = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+      let feedback = 'නැවත පාඩම කියවා උත්සාහ කරන්න.';
+      if (pct >= 85) feedback = 'විශිෂ්ටයි! ඔබට “ප්‍රවාහනය” පාඩම ඉතා හොඳින් අවබෝධ වී ඇත.';
+      else if (pct >= 65) feedback = 'ඉතා හොඳයි! තවත් සුළු සමාලෝචනයකින් සම්පූර්ණ ලකුණු ලබා ගත හැක.';
+      else if (pct >= 40) feedback = 'සාමාන්‍ය මට්ටමක්. මාර්ගවල වාසි/අවාසි සහ සාධක නැවත පුහුණු වන්න.';
+
+      const box = document.getElementById('quizResultBox');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="text-lg font-extrabold">ලකුණු: ${score} / 20 (${pct}%)</div>
+        <div class="text-sm text-sky-200">${feedback}</div>
+      `;
+      updateHeaderScores();
+      showToast(`ප්‍රශ්නාවලිය අවසන්: ${score}/20 (${pct}%)`, 'success');
+    });
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      quizAnswers.fill(null);
+      lastQuizScore = null;
+      document.getElementById('quizAnsweredCount').textContent = '0';
+      document.getElementById('quizResultBox').classList.add('hidden');
+      renderQuiz();
+      updateHeaderScores();
+      showToast('ප්‍රශ්නාවලිය Reset කරන ලදී', 'success');
+    });
+
+    // =============================================================
+    // INIT
+    // =============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRoute('highway');
+      renderFlashcards();
+      updateSim2();
+      renderGame1();
+      startGame2Deck();
+      renderGame2();
+      renderQuiz();
+      updateHeaderScores();
+    });
+  </script>
+</body>
+</html>
